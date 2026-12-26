@@ -78,7 +78,7 @@ const LEVELS = [
   {
     id: 3,
     name: "Updraft Canyon",
-    hint: "Guide the orb into the cyan updraft to reach the upper platform!",
+    hint: "Align both monochord assemblies (1:3 & 2:3), use the updraft, and watch the synchronized flywheels!",
     spawn: { x: 130, y: 140, vx: 50, vy: 0 },
     goal: { x: 820, y: 150, r: 28 },
     inventory: [
@@ -95,13 +95,21 @@ const LEVELS = [
       { x: 480, y: 340, w: 110, h: 320, fx: 80, fy: -1950 },
     ],
     flywheels: [
-      { x: 480, y: 340, r: 120, speed: 0.85 },
+      { x: 360, y: 300, r: 105, speed: 0.85 },
+      { x: 600, y: 300, r: 105, speed: -0.85 },
     ],
     bridges: [
-      { baseX: 330, baseY: 420, w: 120, h: 18, baseAngle: 0, axis: "x", range: 45, speed: 1.3, restitution: 0.55 },
+      { baseX: 290, baseY: 420, w: 115, h: 18, baseAngle: 0, axis: "x", range: 45, speed: 1.4, restitution: 0.6 },
+      { baseX: 700, baseY: 320, w: 110, h: 18, baseAngle: -0.2, axis: "y", range: 40, speed: 1.6, restitution: 0.65 },
+    ],
+    monochords: [
+      { x: 260, y: 230, w: 150, h: 22, angle: 0.12, bridgeRatio: 0.7, targetRatio: 0.333, targetLabel: "1:3" },
+      { x: 660, y: 180, w: 150, h: 22, angle: -0.1, bridgeRatio: 0.25, targetRatio: 0.667, targetLabel: "2:3" },
     ],
     strings: [
-      { x1: 420, y1: 160, x2: 540, y2: 160 },
+      { x1: 180, y1: 180, x2: 320, y2: 330, freq: 262, tension: 0.9 },
+      { x1: 420, y1: 150, x2: 540, y2: 150, freq: 392, tension: 1.2 },
+      { x1: 580, y1: 380, x2: 740, y2: 450, freq: 440, tension: 1.35 },
     ],
     stars: [
       { x: 290, y: 380 },

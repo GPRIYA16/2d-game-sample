@@ -811,8 +811,10 @@
         fw.angularVel = fw.angularVel ?? (fw.speed || 0.5) * 2.5;
         fw.angle = (fw.angle || 0) + fw.angularVel * 0.016;
       }
+      const wobbleX = state.level.unstableFlywheels ? Math.sin(animTime * 5 + i) * 3 : 0;
+      const wobbleY = state.level.unstableFlywheels ? Math.cos(animTime * 4.3 + i) * 3 : 0;
       ctx.save();
-      ctx.translate(fw.x, fw.y);
+      ctx.translate(fw.x + wobbleX, fw.y + wobbleY);
       ctx.rotate(fw.angle || 0);
       ctx.strokeStyle = isSel ? "rgba(56, 189, 248, 0.75)" : "rgba(71, 85, 105, 0.45)";
       ctx.lineWidth = 8;
@@ -952,8 +954,9 @@
 
   function drawDriftingFog() {
     ctx.save();
+    const fogMult = state.level.fogSpeed || 1;
     for (let i = 0; i < 3; i++) {
-      const x = ((animTime * (14 + i * 7) + i * 320) % (Physics.WORLD_W + 400)) - 200;
+      const x = ((animTime * (14 + i * 7) * fogMult + i * 320) % (Physics.WORLD_W + 400)) - 200;
       const y = 140 + i * 165;
       const grad = ctx.createRadialGradient(x, y, 20, x, y, 220);
       grad.addColorStop(0, "rgba(148, 163, 184, 0.09)");
@@ -1394,9 +1397,10 @@
         torqueWarning = 0;
         torqueTimer = 8.5 + Math.random() * 3.5;
         // Apply sudden backspin torque to flywheels & shift monochord bridges
+        const tMult = state.level.torqueMultiplier || 1;
         if (state.flywheels) {
           for (const fw of state.flywheels) {
-            fw.angularVel = (fw.angularVel ?? 1.5) - 6.5;
+            fw.angularVel = (fw.angularVel ?? 1.5) - 6.5 * tMult;
           }
         }
         if (state.monochords) {

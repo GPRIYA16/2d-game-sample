@@ -30,6 +30,11 @@ const LEVELS = [
     monochords: [
       { x: 520, y: 240, w: 160, h: 22, angle: 0.15, bridgeRatio: 0.25, targetRatio: 0.5, targetLabel: "1:2" },
     ],
+    monochords: [
+      { x: 240, y: 180, w: 140, h: 22, angle: 0.2, bridgeRatio: 0.6, targetRatio: 0.25, targetLabel: "1:4" },
+      { x: 500, y: 190, w: 140, h: 22, angle: -0.15, bridgeRatio: 0.3, targetRatio: 0.667, targetLabel: "2:3" },
+      { x: 740, y: 260, w: 140, h: 22, angle: 0.1, bridgeRatio: 0.4, targetRatio: 0.75, targetLabel: "3:4" },
+    ],
     stars: [
       { x: 380, y: 310 },
       { x: 560, y: 270 },
@@ -68,6 +73,11 @@ const LEVELS = [
     ],
     monochords: [
       { x: 520, y: 240, w: 160, h: 22, angle: 0.15, bridgeRatio: 0.25, targetRatio: 0.5, targetLabel: "1:2" },
+    ],
+    monochords: [
+      { x: 240, y: 180, w: 140, h: 22, angle: 0.2, bridgeRatio: 0.6, targetRatio: 0.25, targetLabel: "1:4" },
+      { x: 500, y: 190, w: 140, h: 22, angle: -0.15, bridgeRatio: 0.3, targetRatio: 0.667, targetLabel: "2:3" },
+      { x: 740, y: 260, w: 140, h: 22, angle: 0.1, bridgeRatio: 0.4, targetRatio: 0.75, targetLabel: "3:4" },
     ],
     stars: [
       { x: 280, y: 340 },
@@ -111,6 +121,11 @@ const LEVELS = [
       { x1: 420, y1: 150, x2: 540, y2: 150, freq: 392, tension: 1.2 },
       { x1: 580, y1: 380, x2: 740, y2: 450, freq: 440, tension: 1.35 },
     ],
+    monochords: [
+      { x: 240, y: 180, w: 140, h: 22, angle: 0.2, bridgeRatio: 0.6, targetRatio: 0.25, targetLabel: "1:4" },
+      { x: 500, y: 190, w: 140, h: 22, angle: -0.15, bridgeRatio: 0.3, targetRatio: 0.667, targetLabel: "2:3" },
+      { x: 740, y: 260, w: 140, h: 22, angle: 0.1, bridgeRatio: 0.4, targetRatio: 0.75, targetLabel: "3:4" },
+    ],
     stars: [
       { x: 290, y: 380 },
       { x: 480, y: 220 },
@@ -120,7 +135,11 @@ const LEVELS = [
   {
     id: 4,
     name: "Laser Gauntlet",
-    hint: "Avoid the red laser barriers! Deflect around them.",
+    hint: "60s Countdown! Heavy torque spikes, unstable flywheels & 3 monochord ratios (1:4, 2:3, 3:4).",
+    timeLimit: 60,
+    fogSpeed: 3.0,
+    torqueMultiplier: 1.8,
+    unstableFlywheels: true,
     spawn: { x: 150, y: 90, vx: 70, vy: 0 },
     goal: { x: 800, y: 480, r: 28 },
     inventory: [
@@ -145,6 +164,11 @@ const LEVELS = [
     strings: [
       { x1: 200, y1: 180, x2: 200, y2: 380 },
       { x1: 740, y1: 240, x2: 860, y2: 380 },
+    ],
+    monochords: [
+      { x: 240, y: 180, w: 140, h: 22, angle: 0.2, bridgeRatio: 0.6, targetRatio: 0.25, targetLabel: "1:4" },
+      { x: 500, y: 190, w: 140, h: 22, angle: -0.15, bridgeRatio: 0.3, targetRatio: 0.667, targetLabel: "2:3" },
+      { x: 740, y: 260, w: 140, h: 22, angle: 0.1, bridgeRatio: 0.4, targetRatio: 0.75, targetLabel: "3:4" },
     ],
     stars: [
       { x: 220, y: 220 },
@@ -185,6 +209,11 @@ const LEVELS = [
     strings: [
       { x1: 350, y1: 140, x2: 460, y2: 240 },
       { x1: 680, y1: 100, x2: 680, y2: 230 },
+    ],
+    monochords: [
+      { x: 240, y: 180, w: 140, h: 22, angle: 0.2, bridgeRatio: 0.6, targetRatio: 0.25, targetLabel: "1:4" },
+      { x: 500, y: 190, w: 140, h: 22, angle: -0.15, bridgeRatio: 0.3, targetRatio: 0.667, targetLabel: "2:3" },
+      { x: 740, y: 260, w: 140, h: 22, angle: 0.1, bridgeRatio: 0.4, targetRatio: 0.75, targetLabel: "3:4" },
     ],
     stars: [
       { x: 220, y: 390 },

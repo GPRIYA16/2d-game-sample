@@ -28,7 +28,7 @@ const LEVELS = [
       { x1: 210, y1: 390, x2: 360, y2: 390, freq: 330, tension: 1.0 },
     ],
     monochords: [
-      { x: 520, y: 240, w: 140, h: 22, angle: 0.15 },
+      { x: 520, y: 240, w: 160, h: 22, angle: 0.15, bridgeRatio: 0.25, targetRatio: 0.5, targetLabel: "1:2" },
     ],
     stars: [
       { x: 380, y: 310 },
@@ -65,7 +65,7 @@ const LEVELS = [
       { x1: 210, y1: 390, x2: 360, y2: 390, freq: 330, tension: 1.0 },
     ],
     monochords: [
-      { x: 520, y: 240, w: 140, h: 22, angle: 0.15 },
+      { x: 520, y: 240, w: 160, h: 22, angle: 0.15, bridgeRatio: 0.25, targetRatio: 0.5, targetLabel: "1:2" },
     ],
     stars: [
       { x: 280, y: 340 },

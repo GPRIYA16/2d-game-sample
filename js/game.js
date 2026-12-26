@@ -577,7 +577,12 @@
       } else if (selectedEnv.type === "monochord") {
         const mc = state.monochords[selectedEnv.index];
         mc.x += moveX; mc.y += moveY; mc.angle += rot;
-        if (e.key === "p" || e.key === "P") { mc._amp = 12; mc._phase = 0; SoundFX.pluck(); }
+        if (e.key === "z" || e.key === "Z") mc.bridgeRatio = Math.max(0.15, (mc.bridgeRatio ?? 0.5) - 0.02);
+        if (e.key === "x" || e.key === "X") mc.bridgeRatio = Math.min(0.85, (mc.bridgeRatio ?? 0.5) + 0.02);
+        if (e.key === "p" || e.key === "P") {
+          mc._amp = 12; mc._phase = 0;
+          SoundFX.pluck(330 / (mc.bridgeRatio ?? 0.5));
+        }
       } else if (selectedEnv.type === "string") {
         const str = state.strings[selectedEnv.index];
         str.x1 += moveX; str.y1 += moveY; str.x2 += moveX; str.y2 += moveY;
@@ -1119,9 +1124,26 @@
           ctx.stroke();
         }
 
-        // 3. Movable Bridge Support
-        const bridgeX = Math.sin(animTime * 1.4 + i) * 14 + 22;
-        ctx.fillStyle = "#64748b";
+        // 3. Movable Bridge Support (positioned by bridgeRatio)
+        const ratio = mc.bridgeRatio ?? 0.5;
+        const target = mc.targetRatio ?? 0.5;
+        const isExact = Math.abs(ratio - target) <= 0.03;
+        const strStart = -halfW + 16;
+        const strEnd = halfW - 10;
+        const bridgeX = strStart + (strEnd - strStart) * ratio;
+
+        // Measurement tick marks along the monochord (1/4, 1/3, 1/2, 2/3, 3/4)
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.lineWidth = 1;
+        for (const tick of [0.25, 0.333, 0.5, 0.667, 0.75]) {
+          const tx = strStart + (strEnd - strStart) * tick;
+          ctx.beginPath();
+          ctx.moveTo(tx, -halfH);
+          ctx.lineTo(tx, -halfH + 5);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = isExact ? "#10b981" : "#f59e0b";
         ctx.beginPath();
         ctx.moveTo(bridgeX - 7, -halfH);
         ctx.lineTo(bridgeX + 7, -halfH);
@@ -1130,12 +1152,23 @@
         ctx.fill();
 
         // 4. Vibrating String
-        ctx.strokeStyle = mc._amp > 0.5 ? "#7dd3fc" : "#fde68a";
+        ctx.strokeStyle = isExact ? "#34d399" : mc._amp > 0.5 ? "#7dd3fc" : "#fde68a";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(fwX, -halfH - 8);
         ctx.quadraticCurveTo(0, -halfH - 8 + Math.sin(mc._phase) * mc._amp, halfW - 10, -halfH - 8);
         ctx.stroke();
+
+        // Ratio readout badge
+        if (isSel || isExact) {
+          const badge = isExact
+            ? `Ratio ${ratio.toFixed(2)} (${mc.targetLabel || "1:2"}) ✓`
+            : `Target ${mc.targetLabel || "1:2"} (${target.toFixed(2)}) | Now: ${ratio.toFixed(2)} [Z/X]`;
+          ctx.font = "600 10px Inter, sans-serif";
+          ctx.fillStyle = isExact ? "#34d399" : "#fbbf24";
+          ctx.textAlign = "center";
+          ctx.fillText(badge, 0, -halfH - 18);
+        }
 
         // 5. Mechanical Indicator (gauge dial + needle + status LED)
         const gaugeX = halfW - 18;

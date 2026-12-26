@@ -263,14 +263,31 @@ const Physics = (() => {
         }
       }
 
-      // Monochord assemblies (solid body + vibrating string)
+      // Monochord assemblies (solid body + vibrating string + movable bridge collider)
       if (state.monochords) {
         for (const mc of state.monochords) {
           const impact = resolveCircleOBB(ball, { ...mc, restitution: 0.75, friction: 0.02 });
           if (impact > 40) {
             mc._amp = 12;
             mc._phase = 0;
-            SoundFX.pluck();
+            SoundFX.pluck(330 / (mc.bridgeRatio ?? 0.5));
+          }
+
+          // Physical collision with the movable bridge support on top of the monochord
+          const ratio = mc.bridgeRatio ?? 0.5;
+          const strStart = -mc.w / 2 + 16;
+          const strEnd = mc.w / 2 - 10;
+          const localBX = strStart + (strEnd - strStart) * ratio;
+          const localBY = -mc.h / 2 - 5;
+          const cos = Math.cos(mc.angle);
+          const sin = Math.sin(mc.angle);
+          const bx = mc.x + localBX * cos - localBY * sin;
+          const by = mc.y + localBX * sin + localBY * cos;
+          const bImpact = resolveCircleOBB(ball, { x: bx, y: by, w: 14, h: 10, angle: mc.angle, restitution: 0.85, friction: 0.01 });
+          if (bImpact > 30) {
+            mc._amp = 10;
+            mc._phase = 0;
+            SoundFX.bounce(bImpact);
           }
         }
       }

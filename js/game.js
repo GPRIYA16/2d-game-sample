@@ -336,10 +336,28 @@
       }
     }
 
-    // Check monochord assemblies
+    // Check monochord assemblies (movable bridge handle first, then chassis)
     if (state.monochords) {
       for (let i = state.monochords.length - 1; i >= 0; i--) {
         const mc = state.monochords[i];
+        const ratio = mc.bridgeRatio ?? 0.5;
+        const strStart = -mc.w / 2 + 16;
+        const strEnd = mc.w / 2 - 10;
+        const localBX = strStart + (strEnd - strStart) * ratio;
+        const localBY = -mc.h / 2 - 5;
+        const cos = Math.cos(mc.angle);
+        const sin = Math.sin(mc.angle);
+        const bx = mc.x + localBX * cos - localBY * sin;
+        const by = mc.y + localBX * sin + localBY * cos;
+
+        if (Math.hypot(pos.x - bx, pos.y - by) <= 14) {
+          selectedEnv = { type: "monochord", index: i };
+          selectedId = null;
+          dragMode = "mc-bridge";
+          updateHUD();
+          return;
+        }
+
         if (hitTestItem(mc, pos.x, pos.y)) {
           selectedEnv = { type: "monochord", index: i };
           selectedId = null;
@@ -440,6 +458,26 @@
   canvas.addEventListener("pointermove", (e) => {
     if (!dragMode || state.status !== "editing") return;
     const pos = getWorldPos(e);
+
+    if (dragMode === "mc-bridge" && selectedEnv && selectedEnv.type === "monochord") {
+      const mc = state.monochords[selectedEnv.index];
+      const cos = Math.cos(-mc.angle);
+      const sin = Math.sin(-mc.angle);
+      const lx = (pos.x - mc.x) * cos - (pos.y - mc.y) * sin;
+      const strStart = -mc.w / 2 + 16;
+      const strEnd = mc.w / 2 - 10;
+      let ratio = Math.max(0.15, Math.min(0.85, (lx - strStart) / (strEnd - strStart)));
+
+      // Snap to exact fractional ratios
+      for (const tick of [0.25, 0.333, 0.5, 0.667, 0.75]) {
+        if (Math.abs(ratio - tick) < 0.025) {
+          ratio = tick;
+          break;
+        }
+      }
+      mc.bridgeRatio = ratio;
+      return;
+    }
 
     if (dragMode === "env-move" && selectedEnv) {
       if (selectedEnv.type === "monochord") {

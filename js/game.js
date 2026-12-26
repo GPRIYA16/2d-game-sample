@@ -1001,22 +1001,105 @@
       }
     }
 
-    // Monochord assemblies
+    // Animated Flywheel-Coil Monochord Assemblies
     if (state.monochords) {
       for (let i = 0; i < state.monochords.length; i++) {
         const mc = state.monochords[i];
         const isSel = selectedEnv && selectedEnv.type === "monochord" && selectedEnv.index === i;
         if (mc._amp > 0.1) { mc._phase += 0.55; mc._amp *= 0.93; } else { mc._amp = 0; }
-        drawBox(mc, "#78350f", isSel ? "#38bdf8" : "#d97706");
+        mc._fwAngle = (mc._fwAngle || 0) + 0.04 + mc._amp * 0.015;
+
+        // Main resonant chassis
+        drawBox(mc, "#451a03", isSel ? "#38bdf8" : "#d97706");
+
         ctx.save();
         ctx.translate(mc.x, mc.y);
         ctx.rotate(mc.angle);
+
+        const halfW = mc.w / 2;
+        const halfH = mc.h / 2;
+
+        // 1. Rotating Flywheel on left end
+        const fwX = -halfW + 16;
+        const fwY = -halfH - 2;
+        ctx.save();
+        ctx.translate(fwX, fwY);
+        ctx.rotate(mc._fwAngle);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let s = 0; s < 4; s++) {
+          const a = (s * Math.PI) / 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * 12, Math.sin(a) * 12);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.arc(0, 0, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 2. Magnetic Coil under the string
+        const coilW = 30;
+        const coilH = 10;
+        ctx.fillStyle = "#b45309";
+        ctx.fillRect(-coilW / 2, -halfH - coilH + 2, coilW, coilH);
+        ctx.strokeStyle = mc._amp > 0.5 ? "#38bdf8" : "#f59e0b";
+        ctx.lineWidth = 1.2;
+        for (let wx = -coilW / 2 + 4; wx < coilW / 2; wx += 5) {
+          ctx.beginPath();
+          ctx.moveTo(wx, -halfH - coilH + 2);
+          ctx.lineTo(wx, -halfH + 2);
+          ctx.stroke();
+        }
+
+        // 3. Movable Bridge Support
+        const bridgeX = Math.sin(animTime * 1.4 + i) * 14 + 22;
+        ctx.fillStyle = "#64748b";
+        ctx.beginPath();
+        ctx.moveTo(bridgeX - 7, -halfH);
+        ctx.lineTo(bridgeX + 7, -halfH);
+        ctx.lineTo(bridgeX, -halfH - 10);
+        ctx.closePath();
+        ctx.fill();
+
+        // 4. Vibrating String
         ctx.strokeStyle = mc._amp > 0.5 ? "#7dd3fc" : "#fde68a";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(-mc.w / 2 + 10, -mc.h / 2 - 4);
-        ctx.quadraticCurveTo(0, -mc.h / 2 - 4 + Math.sin(mc._phase) * mc._amp, mc.w / 2 - 10, -mc.h / 2 - 4);
+        ctx.moveTo(fwX, -halfH - 8);
+        ctx.quadraticCurveTo(0, -halfH - 8 + Math.sin(mc._phase) * mc._amp, halfW - 10, -halfH - 8);
         ctx.stroke();
+
+        // 5. Mechanical Indicator (gauge dial + needle + status LED)
+        const gaugeX = halfW - 18;
+        const gaugeY = 0;
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(gaugeX, gaugeY, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const needleAng = -Math.PI * 0.75 + (mc._amp / 12) * Math.PI * 0.9 + Math.sin(animTime * 3) * 0.12;
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(gaugeX, gaugeY);
+        ctx.lineTo(gaugeX + Math.cos(needleAng) * 5.5, gaugeY + Math.sin(needleAng) * 5.5);
+        ctx.stroke();
+
+        // Status LED
+        ctx.fillStyle = mc._amp > 0.5 ? "#38bdf8" : "#10b981";
+        ctx.beginPath();
+        ctx.arc(-halfW + 14, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.restore();
       }
     }

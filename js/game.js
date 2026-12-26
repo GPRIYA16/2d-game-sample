@@ -1358,8 +1358,8 @@
     lastTime = now;
     animTime += dt;
 
-    // Sudden Backspin Torque Spike Scheduler
-    if (state && (state.status === "editing" || state.status === "running")) {
+    // Sudden Backspin Torque Spike Scheduler (disabled in Level 1 for calm practice)
+    if (state && state.level.id > 1 && (state.status === "editing" || state.status === "running")) {
       torqueTimer -= dt;
       if (torqueTimer <= 1.6 && torqueTimer > 0) {
         torqueWarning = torqueTimer;

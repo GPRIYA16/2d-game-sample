@@ -3,7 +3,7 @@ const LEVELS = [
   {
     id: 1,
     name: "First Bounce",
-    hint: "Place a plank below the orb, angle it, and press Launch!",
+    hint: "Practice Lab (Calm): Slide the monochord bridge to 1:2 (0.50), pluck strings [P], or place a plank & Launch!",
     spawn: { x: 160, y: 110, vx: 40, vy: 0 },
     goal: { x: 780, y: 450, r: 28 },
     inventory: [

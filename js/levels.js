@@ -179,7 +179,11 @@ const LEVELS = [
   {
     id: 5,
     name: "Kinetic Finale",
-    hint: "Combine planks, bumpers, and the updraft to clear the final lab!",
+    hint: "Final Lab: Align 3 interconnected monochords (1:4, 1:3, 3:4), tame powerful torque spikes & dense fog!",
+    timeLimit: 60,
+    fogSpeed: 2.5,
+    torqueMultiplier: 2.2,
+    unstableFlywheels: true,
     spawn: { x: 120, y: 100, vx: 60, vy: 0 },
     goal: { x: 830, y: 140, r: 28 },
     inventory: [
@@ -206,9 +210,15 @@ const LEVELS = [
     bridges: [
       { baseX: 660, baseY: 430, w: 125, h: 18, baseAngle: 0, axis: "x", range: 50, speed: 1.5, restitution: 0.65 },
     ],
+    monochords: [
+      { x: 210, y: 200, w: 145, h: 22, angle: 0.18, bridgeRatio: 0.65, targetRatio: 0.25, targetLabel: "1:4" },
+      { x: 480, y: 150, w: 145, h: 22, angle: 0, bridgeRatio: 0.75, targetRatio: 0.333, targetLabel: "1:3" },
+      { x: 740, y: 270, w: 145, h: 22, angle: -0.15, bridgeRatio: 0.3, targetRatio: 0.75, targetLabel: "3:4" },
+    ],
     strings: [
-      { x1: 350, y1: 140, x2: 460, y2: 240 },
-      { x1: 680, y1: 100, x2: 680, y2: 230 },
+      { x1: 350, y1: 140, x2: 460, y2: 240, freq: 262, tension: 0.9 },
+      { x1: 680, y1: 100, x2: 680, y2: 230, freq: 392, tension: 1.25 },
+      { x1: 180, y1: 360, x2: 320, y2: 440, freq: 523, tension: 1.4 },
     ],
     monochords: [
       { x: 240, y: 180, w: 140, h: 22, angle: 0.2, bridgeRatio: 0.6, targetRatio: 0.25, targetLabel: "1:4" },

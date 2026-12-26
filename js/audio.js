@@ -101,8 +101,8 @@ const SoundFX = (() => {
     click() {
       playTone(520, 0.05, "sine", 0.07, 620);
     },
-    pluck() {
-      playTone(330, 0.25, "triangle", 0.1, 290);
+    pluck(freq = 330) {
+      playTone(freq, 0.28, "triangle", 0.11, freq * 0.88);
     },
     bounce(speed = 200) {
       const vol = Math.min(0.16, Math.max(0.03, speed / 2500));

@@ -214,10 +214,10 @@ const Physics = (() => {
           const dist = Math.hypot(ball.x - midX, ball.y - midY);
           if (dist < halfLen && Math.abs((ball.x - str.x1) * (str.y2 - str.y1) - (ball.y - str.y1) * (str.x2 - str.x1)) / (halfLen * 2) < ball.r + 6) {
             if (!str._cooldown || str._cooldown <= 0) {
-              str._amp = 14;
+              str._amp = 14 / (str.tension || 1);
               str._phase = 0;
               str._cooldown = 0.35;
-              SoundFX.pluck();
+              SoundFX.pluck((str.freq || 330) * (str.tension || 1));
             }
           }
           if (str._cooldown > 0) str._cooldown -= subDt;

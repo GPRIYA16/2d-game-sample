@@ -814,9 +814,14 @@
 
   function drawVibratingStrings() {
     if (!state.strings) return;
-    for (const str of state.strings) {
+    for (let i = 0; i < state.strings.length; i++) {
+      const str = state.strings[i];
+      const isSel = selectedEnv && selectedEnv.type === "string" && selectedEnv.index === i;
+      const tension = str.tension || 1.0;
+      const freq = str.freq || 330;
+
       if (str._amp > 0.1) {
-        str._phase += 0.55;
+        str._phase += 0.45 * tension;
         str._amp *= 0.94;
       } else {
         str._amp = 0;
@@ -832,12 +837,50 @@
       const vib = Math.sin(str._phase) * str._amp;
 
       ctx.save();
-      ctx.strokeStyle = str._amp > 0.5 ? "#7dd3fc" : "rgba(148, 163, 184, 0.55)";
-      ctx.lineWidth = str._amp > 0.5 ? 2.5 : 1.5;
+      ctx.strokeStyle = isSel ? "#38bdf8" : str._amp > 0.5 ? "#7dd3fc" : "rgba(148, 163, 184, 0.65)";
+      ctx.lineWidth = isSel || str._amp > 0.5 ? 2.5 : 1.5;
       ctx.beginPath();
       ctx.moveTo(str.x1, str.y1);
       ctx.quadraticCurveTo(midX + nx * vib, midY + ny * vib, str.x2, str.y2);
       ctx.stroke();
+
+      // Adjustable measurement markers (tick marks every 30px)
+      ctx.strokeStyle = isSel ? "rgba(56, 189, 248, 0.65)" : "rgba(148, 163, 184, 0.3)";
+      ctx.lineWidth = 1;
+      const steps = Math.floor(len / 30);
+      for (let s = 1; s < steps; s++) {
+        const t = (s * 30) / len;
+        const px = str.x1 + dx * t;
+        const py = str.y1 + dy * t;
+        ctx.beginPath();
+        ctx.moveTo(px - nx * 4, py - ny * 4);
+        ctx.lineTo(px + nx * 4, py + ny * 4);
+        ctx.stroke();
+      }
+
+      // Interactive endpoints
+      for (const [ex, ey, endIdx] of [[str.x1, str.y1, 1], [str.x2, str.y2, 2]]) {
+        const activeEnd = isSel && selectedEnv.end === endIdx;
+        ctx.fillStyle = activeEnd ? "#f59e0b" : isSel ? "#38bdf8" : "#64748b";
+        ctx.beginPath();
+        ctx.arc(ex, ey, isSel ? 6 : 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Measurement readout badge when selected or vibrating
+      if (isSel || str._amp > 0.5) {
+        const label = `L:${Math.round(len)}px | ${Math.round(freq * tension)}Hz | T:${tension.toFixed(1)}x`;
+        ctx.font = "600 11px Inter, sans-serif";
+        const tw = ctx.measureText(label).width + 12;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.beginPath();
+        ctx.roundRect(midX - tw / 2, midY - 24, tw, 18, 4);
+        ctx.fill();
+        ctx.fillStyle = "#7dd3fc";
+        ctx.textAlign = "center";
+        ctx.fillText(label, midX, midY - 11);
+      }
+
       ctx.restore();
     }
   }

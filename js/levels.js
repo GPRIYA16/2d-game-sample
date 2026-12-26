@@ -23,7 +23,9 @@ const LEVELS = [
       { baseX: 470, baseY: 460, w: 130, h: 18, baseAngle: 0, axis: "y", range: 35, speed: 1.4, restitution: 0.6 },
     ],
     strings: [
-      { x1: 300, y1: 180, x2: 420, y2: 340 },
+      { x1: 280, y1: 170, x2: 430, y2: 330, freq: 262, tension: 0.9 },
+      { x1: 580, y1: 160, x2: 720, y2: 240, freq: 392, tension: 1.25 },
+      { x1: 210, y1: 390, x2: 360, y2: 390, freq: 330, tension: 1.0 },
     ],
     monochords: [
       { x: 520, y: 240, w: 140, h: 22, angle: 0.15 },
@@ -58,7 +60,9 @@ const LEVELS = [
       { baseX: 470, baseY: 460, w: 130, h: 18, baseAngle: 0, axis: "y", range: 35, speed: 1.4, restitution: 0.6 },
     ],
     strings: [
-      { x1: 300, y1: 180, x2: 420, y2: 340 },
+      { x1: 280, y1: 170, x2: 430, y2: 330, freq: 262, tension: 0.9 },
+      { x1: 580, y1: 160, x2: 720, y2: 240, freq: 392, tension: 1.25 },
+      { x1: 210, y1: 390, x2: 360, y2: 390, freq: 330, tension: 1.0 },
     ],
     monochords: [
       { x: 520, y: 240, w: 140, h: 22, angle: 0.15 },

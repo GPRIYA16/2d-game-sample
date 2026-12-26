@@ -39,7 +39,9 @@ const LEVELS = [
   {
     id: 2,
     name: "Ricochet Alley",
-    hint: "Use the Bouncy Bumper to bank the orb over the central wall.",
+    hint: "90s Timer! Align the monochord (1:3), watch the fading portal, and counter torque spikes.",
+    timeLimit: 90,
+    changingTargetVisibility: true,
     spawn: { x: 140, y: 100, vx: 60, vy: 0 },
     goal: { x: 810, y: 190, r: 28 },
     inventory: [

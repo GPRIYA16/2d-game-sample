@@ -108,6 +108,7 @@
       level: lvl,
       status: "editing", // "editing" | "running" | "won" | "failed"
       failReason: "",
+      timeLeft: lvl.timeLimit || null,
       ball: {
         x: lvl.spawn.x,
         y: lvl.spawn.y,
@@ -1050,6 +1051,9 @@
   function drawGoal() {
     const g = state.goal;
     ctx.save();
+    if (state.level.changingTargetVisibility) {
+      ctx.globalAlpha = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(animTime * 2.2));
+    }
     ctx.translate(g.x, g.y);
 
     // Outer glow
@@ -1325,6 +1329,16 @@
 
     drawDriftingFog();
 
+    // Countdown Timer Display
+    if (state.timeLeft !== null) {
+      ctx.save();
+      ctx.font = "700 14px Inter, sans-serif";
+      ctx.fillStyle = state.timeLeft <= 15 ? "#f43f5e" : "#e2e8f0";
+      ctx.textAlign = "right";
+      ctx.fillText(`⏱ ${Math.ceil(state.timeLeft)}s`, Physics.WORLD_W - 20, 48);
+      ctx.restore();
+    }
+
     // Sudden Backspin Torque Spike Warning Indicator
     if (torqueWarning > 0) {
       ctx.save();
@@ -1357,6 +1371,19 @@
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
     animTime += dt;
+
+    // Countdown Timer
+    if (state && state.timeLeft !== null && (state.status === "editing" || state.status === "running")) {
+      state.timeLeft -= dt;
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        state.status = "failed";
+        state.failReason = "Time's up!";
+        SoundFX.shatter();
+        updateHUD();
+        showResultModal(false);
+      }
+    }
 
     // Sudden Backspin Torque Spike Scheduler (disabled in Level 1 for calm practice)
     if (state && state.level.id > 1 && (state.status === "editing" || state.status === "running")) {

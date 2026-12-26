@@ -66,6 +66,8 @@
   let dragOffset = { x: 0, y: 0 };
   let trail = [];
   let animTime = 0;
+  let torqueTimer = 6.0;
+  let torqueWarning = 0; // > 0 means warning active
   let bestStars = loadProgress();
 
   function loadProgress() {
@@ -1323,6 +1325,26 @@
 
     drawDriftingFog();
 
+    // Sudden Backspin Torque Spike Warning Indicator
+    if (torqueWarning > 0) {
+      ctx.save();
+      const pulse = 0.55 + Math.sin(animTime * 18) * 0.45;
+      ctx.fillStyle = `rgba(244, 63, 94, ${0.18 * pulse})`;
+      ctx.fillRect(0, 0, Physics.WORLD_W, Physics.WORLD_H);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.beginPath();
+      ctx.roundRect(Physics.WORLD_W / 2 - 165, 42, 330, 30, 8);
+      ctx.fill();
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#fda4af";
+      ctx.font = "700 12px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`⚠ BACKSPIN TORQUE SPIKE IN ${torqueWarning.toFixed(1)}s — REPOSITION!`, Physics.WORLD_W / 2, 61);
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -1335,6 +1357,32 @@
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
     animTime += dt;
+
+    // Sudden Backspin Torque Spike Scheduler
+    if (state && (state.status === "editing" || state.status === "running")) {
+      torqueTimer -= dt;
+      if (torqueTimer <= 1.6 && torqueTimer > 0) {
+        torqueWarning = torqueTimer;
+      } else if (torqueTimer <= 0) {
+        torqueWarning = 0;
+        torqueTimer = 8.5 + Math.random() * 3.5;
+        // Apply sudden backspin torque to flywheels & shift monochord bridges
+        if (state.flywheels) {
+          for (const fw of state.flywheels) {
+            fw.angularVel = (fw.angularVel ?? 1.5) - 6.5;
+          }
+        }
+        if (state.monochords) {
+          for (const mc of state.monochords) {
+            const shift = (Math.random() > 0.5 ? 1 : -1) * 0.14;
+            mc.bridgeRatio = Math.max(0.15, Math.min(0.85, (mc.bridgeRatio ?? 0.5) + shift));
+            mc._amp = 10;
+            mc._phase = 0;
+          }
+        }
+        SoundFX.shatter();
+      }
+    }
 
     if (state && state.status === "running") {
       accumulator += dt;

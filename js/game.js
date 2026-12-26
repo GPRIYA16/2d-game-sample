@@ -516,7 +516,8 @@
           br.baseAngle = (br.baseAngle || 0) + delta * 0.1;
           br.angle = br.baseAngle;
         } else if (selectedEnv.type === "flywheel") {
-          state.flywheels[selectedEnv.index].speed += delta * 0.15;
+          const fw = state.flywheels[selectedEnv.index];
+          fw.angularVel = (fw.angularVel ?? (fw.speed || 0.5) * 2.5) + delta * 0.8;
         } else if (selectedEnv.type === "coil") {
           const z = state.boostZones[selectedEnv.index];
           z.fy = Math.max(-3200, Math.min(-600, (z.fy || -1950) - delta * 150));
@@ -566,7 +567,9 @@
       } else if (selectedEnv.type === "flywheel") {
         const fw = state.flywheels[selectedEnv.index];
         fw.x += moveX; fw.y += moveY;
-        fw.speed += rot * 1.5;
+        fw.angularVel = (fw.angularVel ?? (fw.speed || 0.5) * 2.5) + rot * 12;
+        if (e.key === "r" || e.key === "R") fw.angularVel = -(fw.angularVel || 2);
+        if (e.key === "b" || e.key === "B") fw.angularVel = 0;
       } else if (selectedEnv.type === "coil") {
         const z = state.boostZones[selectedEnv.index];
         z.x += moveX; z.y += moveY;
@@ -755,30 +758,46 @@
 
   function drawFlywheels() {
     if (!state.flywheels) return;
-    for (const fw of state.flywheels) {
+    for (let i = 0; i < state.flywheels.length; i++) {
+      const fw = state.flywheels[i];
+      const isSel = selectedEnv && selectedEnv.type === "flywheel" && selectedEnv.index === i;
+      if (state.status !== "running") {
+        fw.angularVel = fw.angularVel ?? (fw.speed || 0.5) * 2.5;
+        fw.angle = (fw.angle || 0) + fw.angularVel * 0.016;
+      }
       ctx.save();
       ctx.translate(fw.x, fw.y);
-      ctx.rotate(animTime * fw.speed);
-      ctx.strokeStyle = "rgba(71, 85, 105, 0.38)";
+      ctx.rotate(fw.angle || 0);
+      ctx.strokeStyle = isSel ? "rgba(56, 189, 248, 0.75)" : "rgba(71, 85, 105, 0.45)";
       ctx.lineWidth = 8;
       ctx.beginPath();
       ctx.arc(0, 0, fw.r, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.lineWidth = 4;
-      for (let i = 0; i < 6; i++) {
-        const a = (i * Math.PI) / 3;
+      for (let s = 0; s < 6; s++) {
+        const a = (s * Math.PI) / 3;
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(Math.cos(a) * fw.r, Math.sin(a) * fw.r);
         ctx.stroke();
       }
 
-      ctx.fillStyle = "rgba(51, 65, 85, 0.55)";
+      ctx.fillStyle = isSel ? "#38bdf8" : "rgba(51, 65, 85, 0.65)";
       ctx.beginPath();
       ctx.arc(0, 0, 16, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+
+      if (isSel) {
+        const rpm = Math.round(((fw.angularVel || 0) * 60) / (Math.PI * 2));
+        ctx.save();
+        ctx.font = "600 11px Inter, sans-serif";
+        ctx.fillStyle = "#7dd3fc";
+        ctx.textAlign = "center";
+        ctx.fillText(`${rpm} RPM`, fw.x, fw.y - fw.r - 10);
+        ctx.restore();
+      }
     }
   }
 

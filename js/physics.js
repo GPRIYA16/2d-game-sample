@@ -205,6 +205,45 @@ const Physics = (() => {
         }
       }
 
+      // Flywheels (rotational momentum + tangential spin/backspin transfer)
+      if (state.flywheels) {
+        for (const fw of state.flywheels) {
+          fw.angularVel = fw.angularVel ?? (fw.speed || 0.5) * 2.5;
+          fw.angle = (fw.angle || 0) + fw.angularVel * subDt;
+          fw.angularVel *= 1 - 0.04 * subDt; // subtle bearing damping
+
+          const dx = ball.x - fw.x;
+          const dy = ball.y - fw.y;
+          const minDist = ball.r + fw.r;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < minDist * minDist && distSq > 1e-6) {
+            const dist = Math.sqrt(distSq);
+            const nx = dx / dist;
+            const ny = dy / dist;
+            ball.x += nx * (minDist - dist);
+            ball.y += ny * (minDist - dist);
+
+            const vn = ball.vx * nx + ball.vy * ny;
+            if (vn < 0) {
+              const j = -(1 + 0.65) * vn;
+              ball.vx += j * nx;
+              ball.vy += j * ny;
+
+              // Tangential surface velocity transfers spin / backspin
+              const tx = -ny;
+              const ty = nx;
+              const surfSpeed = fw.angularVel * fw.r;
+              const vt = ball.vx * tx + ball.vy * ty;
+              const spinImpulse = (surfSpeed - vt) * 0.45;
+              ball.vx += tx * spinImpulse;
+              ball.vy += ty * spinImpulse;
+              fw.angularVel -= spinImpulse / Math.max(20, fw.r) * 0.15;
+              SoundFX.bounce(Math.abs(vn) + Math.abs(spinImpulse));
+            }
+          }
+        }
+      }
+
       // Vibrating strings (pluck when ball crosses)
       if (state.strings) {
         for (const str of state.strings) {

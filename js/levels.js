@@ -1,0 +1,181 @@
+// Five playable puzzle levels for Kinetic Lab
+const LEVELS = [
+  {
+    id: 1,
+    name: "First Bounce",
+    hint: "Place a plank below the orb, angle it, and press Launch!",
+    spawn: { x: 160, y: 110, vx: 40, vy: 0 },
+    goal: { x: 780, y: 450, r: 28 },
+    inventory: [
+      { kind: "plank", label: "Plank", count: 2 },
+    ],
+    walls: [
+      { x: 160, y: 540, w: 220, h: 24, angle: 0, restitution: 0.5 },
+      { x: 780, y: 520, w: 220, h: 24, angle: 0, restitution: 0.5 },
+    ],
+    hazards: [],
+    boostZones: [],
+    flywheels: [
+      { x: 240, y: 260, r: 95, speed: 0.55 },
+      { x: 700, y: 240, r: 115, speed: -0.4 },
+    ],
+    bridges: [
+      { baseX: 470, baseY: 460, w: 130, h: 18, baseAngle: 0, axis: "y", range: 35, speed: 1.4, restitution: 0.6 },
+    ],
+    strings: [
+      { x1: 300, y1: 180, x2: 420, y2: 340 },
+    ],
+    monochords: [
+      { x: 520, y: 240, w: 140, h: 22, angle: 0.15 },
+    ],
+    stars: [
+      { x: 380, y: 310 },
+      { x: 560, y: 270 },
+      { x: 710, y: 370 },
+    ],
+  },
+  {
+    id: 2,
+    name: "Ricochet Alley",
+    hint: "Use the Bouncy Bumper to bank the orb over the central wall.",
+    spawn: { x: 140, y: 100, vx: 60, vy: 0 },
+    goal: { x: 810, y: 190, r: 28 },
+    inventory: [
+      { kind: "plank", label: "Plank", count: 2 },
+      { kind: "bumper", label: "Bumper", count: 1 },
+    ],
+    walls: [
+      { x: 480, y: 390, w: 26, h: 320, angle: 0, restitution: 0.6 },
+      { x: 810, y: 260, w: 180, h: 22, angle: 0, restitution: 0.5 },
+    ],
+    hazards: [],
+    boostZones: [],
+    flywheels: [
+      { x: 240, y: 260, r: 95, speed: 0.55 },
+      { x: 700, y: 240, r: 115, speed: -0.4 },
+    ],
+    bridges: [
+      { baseX: 470, baseY: 460, w: 130, h: 18, baseAngle: 0, axis: "y", range: 35, speed: 1.4, restitution: 0.6 },
+    ],
+    strings: [
+      { x1: 300, y1: 180, x2: 420, y2: 340 },
+    ],
+    monochords: [
+      { x: 520, y: 240, w: 140, h: 22, angle: 0.15 },
+    ],
+    stars: [
+      { x: 280, y: 340 },
+      { x: 480, y: 170 },
+      { x: 680, y: 180 },
+    ],
+  },
+  {
+    id: 3,
+    name: "Updraft Canyon",
+    hint: "Guide the orb into the cyan updraft to reach the upper platform!",
+    spawn: { x: 130, y: 140, vx: 50, vy: 0 },
+    goal: { x: 820, y: 150, r: 28 },
+    inventory: [
+      { kind: "plank", label: "Plank", count: 2 },
+      { kind: "bouncyPlank", label: "Bouncy Plank", count: 1 },
+    ],
+    walls: [
+      { x: 150, y: 470, w: 220, h: 24, angle: 0, restitution: 0.5 },
+      { x: 810, y: 230, w: 200, h: 24, angle: 0, restitution: 0.5 },
+      { x: 640, y: 410, w: 24, h: 240, angle: 0, restitution: 0.5 },
+    ],
+    hazards: [],
+    boostZones: [
+      { x: 480, y: 340, w: 110, h: 320, fx: 80, fy: -1950 },
+    ],
+    flywheels: [
+      { x: 480, y: 340, r: 120, speed: 0.85 },
+    ],
+    bridges: [
+      { baseX: 330, baseY: 420, w: 120, h: 18, baseAngle: 0, axis: "x", range: 45, speed: 1.3, restitution: 0.55 },
+    ],
+    strings: [
+      { x1: 420, y1: 160, x2: 540, y2: 160 },
+    ],
+    stars: [
+      { x: 290, y: 380 },
+      { x: 480, y: 220 },
+      { x: 690, y: 140 },
+    ],
+  },
+  {
+    id: 4,
+    name: "Laser Gauntlet",
+    hint: "Avoid the red laser barriers! Deflect around them.",
+    spawn: { x: 150, y: 90, vx: 70, vy: 0 },
+    goal: { x: 800, y: 480, r: 28 },
+    inventory: [
+      { kind: "plank", label: "Plank", count: 3 },
+      { kind: "bumper", label: "Bumper", count: 1 },
+    ],
+    walls: [
+      { x: 800, y: 545, w: 200, h: 24, angle: 0, restitution: 0.5 },
+    ],
+    hazards: [
+      { x: 340, y: 280, w: 220, h: 20, angle: 0 },
+      { x: 630, y: 370, w: 220, h: 20, angle: -0.25 },
+    ],
+    boostZones: [],
+    flywheels: [
+      { x: 340, y: 280, r: 105, speed: -0.6 },
+      { x: 640, y: 220, r: 90, speed: 0.65 },
+    ],
+    bridges: [
+      { baseX: 500, baseY: 470, w: 120, h: 18, baseAngle: 0, axis: "y", range: 40, speed: 1.5, restitution: 0.6 },
+    ],
+    strings: [
+      { x1: 200, y1: 180, x2: 200, y2: 380 },
+      { x1: 740, y1: 240, x2: 860, y2: 380 },
+    ],
+    stars: [
+      { x: 220, y: 220 },
+      { x: 490, y: 220 },
+      { x: 760, y: 320 },
+    ],
+  },
+  {
+    id: 5,
+    name: "Kinetic Finale",
+    hint: "Combine planks, bumpers, and the updraft to clear the final lab!",
+    spawn: { x: 120, y: 100, vx: 60, vy: 0 },
+    goal: { x: 830, y: 140, r: 28 },
+    inventory: [
+      { kind: "plank", label: "Plank", count: 2 },
+      { kind: "bouncyPlank", label: "Bouncy Plank", count: 1 },
+      { kind: "bumper", label: "Bumper", count: 2 },
+    ],
+    walls: [
+      { x: 330, y: 310, w: 22, h: 240, angle: 0, restitution: 0.55 },
+      { x: 820, y: 220, w: 190, h: 24, angle: 0, restitution: 0.5 },
+    ],
+    hazards: [
+      { x: 480, y: 560, w: 520, h: 22, angle: 0 },
+      { x: 630, y: 310, w: 150, h: 20, angle: 0.2 },
+    ],
+    boostZones: [
+      { x: 500, y: 360, w: 100, h: 280, fx: 120, fy: -2000 },
+    ],
+    flywheels: [
+      { x: 220, y: 260, r: 110, speed: 0.5 },
+      { x: 500, y: 340, r: 135, speed: -0.75 },
+      { x: 770, y: 390, r: 95, speed: 0.6 },
+    ],
+    bridges: [
+      { baseX: 660, baseY: 430, w: 125, h: 18, baseAngle: 0, axis: "x", range: 50, speed: 1.5, restitution: 0.65 },
+    ],
+    strings: [
+      { x1: 350, y1: 140, x2: 460, y2: 240 },
+      { x1: 680, y1: 100, x2: 680, y2: 230 },
+    ],
+    stars: [
+      { x: 220, y: 390 },
+      { x: 500, y: 210 },
+      { x: 710, y: 130 },
+    ],
+  },
+];

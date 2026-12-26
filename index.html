@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kinetic Lab — 2D Physics Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="hud-top">
+      <div class="hud-left">
+        <button id="btn-menu" class="btn btn-icon" title="Main Menu" aria-label="Main Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <button id="btn-levels" class="btn btn-icon" title="Select Level" aria-label="Select Level">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </button>
+        <div class="level-badge">
+          <span id="level-number">LEVEL 1/5</span>
+          <span id="level-name">First Bounce</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="stars-display" class="stars-display" title="Stars collected">
+          <span class="star" data-idx="0">★</span>
+          <span class="star" data-idx="1">★</span>
+          <span class="star" data-idx="2">★</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-mute" class="btn btn-icon" title="Toggle Sound" aria-label="Toggle Sound">
+          <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btn-clear" class="btn btn-secondary" title="Clear placed items">Clear</button>
+        <button id="btn-launch" class="btn btn-primary">
+          <span id="launch-label">Launch</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="canvas-stage">
+      <div id="canvas-wrapper" class="canvas-wrapper">
+        <canvas id="game-canvas"></canvas>
+        <div id="hint-banner" class="hint-banner"></div>
+      </div>
+    </main>
+
+    <footer class="hud-bottom">
+      <div class="inventory-label">TOOLS</div>
+      <div id="inventory-bar" class="inventory-bar"></div>
+      <div id="selection-controls" class="selection-controls hidden">
+        <button id="btn-rot-left" class="btn btn-small" title="Rotate Left (Q)">↺</button>
+        <button id="btn-rot-right" class="btn btn-small" title="Rotate Right (E)">↻</button>
+        <button id="btn-delete" class="btn btn-small btn-danger" title="Remove (Del)">✕</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Level Complete / Failed Overlay -->
+  <div id="modal-result" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="result-title">Level Complete!</h2>
+      <div id="result-stars" class="result-stars">★★★</div>
+      <p id="result-subtitle">Great trajectory!</p>
+      <div class="modal-actions">
+        <button id="btn-retry" class="btn btn-secondary">Retry</button>
+        <button id="btn-next" class="btn btn-primary">Next Level</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Select Modal -->
+  <div id="modal-levels" class="modal hidden">
+    <div class="modal-card modal-levels-card">
+      <div class="modal-header">
+        <h2>Select Level</h2>
+        <button id="btn-close-levels" class="btn btn-icon">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Main Menu Overlay -->
+  <div id="main-menu" class="main-menu">
+    <div class="menu-bg-orbs" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="orb orb-3"></span>
+    </div>
+    <div class="menu-card">
+      <div class="menu-badge">2D PHYSICS PUZZLE</div>
+      <h1 class="menu-title">KINETIC <span>LAB</span></h1>
+      <p class="menu-tagline">Guide the energy orb through 5 kinetic challenges.</p>
+
+      <div class="menu-actions">
+        <button id="menu-play" class="btn btn-primary menu-btn">Play</button>
+        <button id="menu-levels" class="btn btn-secondary menu-btn">Level Selection</button>
+        <button id="menu-instructions" class="btn btn-secondary menu-btn">Instructions</button>
+        <button id="menu-settings" class="btn btn-secondary menu-btn">Settings</button>
+        <div class="menu-audio-row">
+          <button id="menu-music" class="btn btn-secondary menu-btn-half">Music: ON</button>
+          <button id="menu-sound" class="btn btn-secondary menu-btn-half">Sound: ON</button>
+        </div>
+        <button id="menu-exit" class="btn btn-danger menu-btn">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instructions Modal -->
+  <div id="modal-instructions" class="modal hidden">
+    <div class="modal-card modal-info-card">
+      <div class="modal-header">
+        <h2>Instructions</h2>
+        <button id="btn-close-instructions" class="btn btn-icon">✕</button>
+      </div>
+      <ul class="instructions-list">
+        <li><strong>Place Tools:</strong> Click a tool in the bottom dock to add planks or bumpers.</li>
+        <li><strong>Move &amp; Rotate:</strong> Drag items to move them. Use the blue handle, mouse wheel, or <code>Q</code> / <code>E</code> to rotate.</li>
+        <li><strong>Launch:</strong> Press <strong>Launch</strong> (or <code>Space</code>) to drop the orb.</li>
+        <li><strong>Goal:</strong> Collect up to 3 stars and reach the green energy portal!</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal hidden">
+    <div class="modal-card modal-info-card">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button id="btn-close-settings" class="btn btn-icon">✕</button>
+      </div>
+      <div class="settings-list">
+        <div class="setting-row">
+          <span>Background Music</span>
+          <button id="setting-music" class="btn btn-secondary">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>Sound Effects</span>
+          <button id="setting-sound" class="btn btn-secondary">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>Saved Progress</span>
+          <button id="setting-reset" class="btn btn-danger">Reset Stars</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exit Screen -->
+  <div id="modal-exit" class="modal hidden">
+    <div class="modal-card">
+      <h2>Thanks for Playing!</h2>
+      <p id="exit-subtitle" style="color: var(--text-muted); margin: 12px 0 20px;">You can close this tab or return to the menu.</p>
+      <div class="modal-actions">
+        <button id="btn-return-menu" class="btn btn-primary">Return to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
